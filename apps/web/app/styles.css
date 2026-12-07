@@ -1,0 +1,271 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f6f8f4;
+  --color-ink: #13261c;
+  --color-muted: #53665a;
+  --color-line: #dfe7df;
+  --color-moss: #246044;
+  --color-forest: #18412d;
+  --color-wash: #eaf3e9;
+  --color-lime: #c9f277;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+@layer base {
+  html { @apply scroll-smooth; }
+  body { @apply min-h-screen bg-paper font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-bold tracking-tight; }
+  h1 { @apply text-4xl sm:text-5xl; }
+  h2 { @apply text-xl; }
+  h3 { @apply text-base; }
+  p { @apply leading-relaxed; }
+  button { @apply cursor-pointer; }
+  button:disabled { @apply cursor-default; }
+  :focus-visible { @apply outline-2 outline-offset-3 outline-moss; }
+  input:not([type=checkbox]) { @apply min-w-0 rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink; }
+  input[type=checkbox] { @apply size-4 accent-moss; }
+  dt { @apply text-sm text-muted; }
+  dd { @apply font-semibold; }
+  summary { @apply cursor-pointer font-semibold; }
+}
+
+@layer components {
+  .shell { @apply mx-auto w-full max-w-[1216px] px-4 sm:px-7 lg:px-9; }
+  .topbar { @apply border-b border-line bg-white; }
+  .nav { @apply flex min-h-[74px] flex-wrap items-center justify-between gap-x-5 gap-y-2 py-3; }
+  .brand { @apply inline-flex shrink-0 items-center gap-2.5 text-lg font-bold tracking-tight; }
+  .brand strong { @apply text-moss; }
+  .brand-icon { @apply inline-grid size-9 shrink-0 place-items-center rounded-[10px] bg-forest text-lime; }
+  .nav-links { @apply flex flex-wrap items-center gap-4 text-sm font-semibold text-muted sm:gap-7; }
+  .nav-links a:hover, .summary a:not(.button):hover { @apply text-moss underline; }
+  .admin-link { @apply flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5; }
+  .hero { @apply relative mt-6 isolate flex min-h-[340px] items-center overflow-hidden rounded-[22px] bg-forest sm:min-h-[390px]; 
+    background-image: linear-gradient(90deg, rgba(10,33,23,.98) 0%, rgba(10,33,23,.86) 30%, rgba(10,33,23,.18) 82%), url('/arena.webp');
+    background-size: cover;
+    background-position: center 61%;
+  }
+  .hero-content { @apply px-6 py-10 text-white sm:px-11 lg:px-14; }
+  .hero h1 { @apply mt-4 text-[clamp(2.5rem,6vw,4.65rem)] leading-[0.99] font-extrabold tracking-[-0.065em]; }
+  .hero em { @apply font-extrabold text-lime not-italic; }
+  .hero p { @apply mt-4 mb-6 max-w-[370px] text-sm text-white/80 sm:text-base; }
+  .venue-label { @apply inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-bold tracking-[0.17em] text-white; }
+  .button { @apply inline-flex min-h-10 w-fit items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors; }
+  .primary { @apply bg-forest text-white hover:bg-moss disabled:bg-line disabled:text-muted; }
+  .hero .primary { @apply bg-lime text-ink hover:bg-[#b7e85e]; }
+  .secondary { @apply border border-line bg-white text-ink hover:bg-wash disabled:opacity-60; }
+  .booking-section { @apply mt-8 scroll-mt-6 sm:mt-10; }
+  .section-heading { @apply mb-5 flex flex-wrap items-end justify-between gap-3; }
+  .section-heading h2 { @apply text-3xl sm:text-[2.3rem]; }
+  .section-heading p { @apply mt-1 text-sm text-muted sm:text-base; }
+  .eyebrow { @apply mb-1.5 block text-[10px] font-extrabold tracking-[0.19em] text-moss; }
+  .time-zone { @apply inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted; }
+  .booking-grid { @apply grid items-start gap-5 lg:grid-cols-[minmax(0,1.85fr)_minmax(300px,1fr)]; }
+  .card { @apply rounded-2xl border border-line bg-white p-4 shadow-[0_1px_3px_#102b1a08] sm:p-5; }
+  .row { @apply flex flex-wrap items-center justify-between gap-2; }
+  .schedule h3 { @apply flex items-center gap-2.5; }
+  .schedule h3 svg, .summary-info svg { @apply text-moss; }
+  .arrows { @apply flex gap-2; }
+  .icon-button { @apply inline-grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-white hover:bg-wash disabled:opacity-40; }
+  .days { @apply mt-4 grid grid-cols-7 gap-1.5 sm:gap-2; }
+  .date { @apply flex min-h-17 flex-col items-center justify-center rounded-lg border border-line bg-paper px-0.5 py-2 text-[10px] text-muted hover:border-moss sm:min-h-20 sm:text-xs; }
+  .date strong { @apply text-lg font-extrabold leading-tight text-ink sm:text-xl; }
+  .date.chosen { @apply border-forest bg-forest text-white/85; }
+  .date.chosen strong { @apply text-white; }
+  .slots-heading { @apply mt-5 border-t border-line pt-4; }
+  .count, .status { @apply inline-flex shrink-0 items-center rounded-full bg-wash px-2.5 py-1 text-xs font-bold text-moss; }
+  .status.pending, .status.held { @apply bg-amber-50 text-amber-900; }
+  .status.expired, .status.closed, .status.past { @apply bg-slate-100 text-slate-700; }
+  .status.rejected { @apply bg-red-50 text-red-800; }
+  .slots { @apply mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4; }
+  .slot { @apply flex min-h-23 flex-col items-start rounded-xl border border-line p-3 text-left hover:border-moss disabled:bg-paper disabled:text-muted disabled:hover:border-line; }
+  .slot.selected { @apply border-moss bg-wash; }
+  .slot small { @apply mt-0.5 text-xs text-muted; }
+  .slot span { @apply mt-1 text-sm font-bold text-moss; }
+  .slot:disabled span { @apply text-muted; }
+  .empty { @apply mt-3 flex min-h-35 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-paper px-3 text-center text-sm text-muted; }
+  .empty svg, .empty strong { @apply text-moss; }
+  .summary { @apply border-t-4 border-t-moss; }
+  .summary-empty { @apply grid min-h-41 justify-items-center content-center gap-2 px-4 text-center; }
+  .summary-empty p { @apply max-w-58 text-sm text-muted; }
+  .empty-icon { @apply grid size-12 place-items-center rounded-full bg-wash text-moss; }
+  .summary-note { @apply mt-3 flex items-center gap-2 border-t border-line pt-3 text-xs text-muted; }
+  .summary-info { @apply mt-3 flex flex-col gap-2 rounded-lg bg-wash p-3 text-sm; }
+  .summary-info div { @apply flex items-center gap-2; }
+  .cost { @apply my-3 space-y-2; }
+  .cost > div { @apply flex justify-between gap-2; }
+  .summary .button, .login .button { @apply w-full; }
+  .summary a:not(.button) { @apply text-sm font-semibold text-moss; }
+  .summary > a { @apply mt-3 inline-block; }
+  .form { @apply grid gap-3; }
+  .form label { @apply grid gap-1 text-sm font-semibold; }
+  .form label:has(input[type=checkbox]) { @apply flex items-center gap-2; }
+  .form h3 { @apply mt-1; }
+  .form input:not([type=checkbox]) { @apply w-full; }
+  .form fieldset { @apply rounded-lg border border-line p-3; }
+  .form legend { @apply px-1 text-sm font-semibold; }
+  .checks { @apply flex flex-wrap gap-3; }
+  .fields { @apply grid gap-3 sm:grid-cols-2; }
+  .notice { @apply rounded-lg bg-wash px-3 py-2 text-sm text-forest; }
+  .notice.error { @apply bg-red-50 text-red-800; }
+  .transfer { @apply my-3 space-y-2 rounded-xl bg-wash p-3 text-sm; }
+  .transfer small { @apply block text-muted; }
+  .transfer strong { @apply block; }
+  .hold-time { @apply mb-3 flex items-center gap-2 text-xs font-bold text-moss; }
+  .credentials { @apply my-3 wrap-anywhere rounded-lg border border-line bg-paper p-3 text-xs; }
+  .credentials code { @apply font-bold; }
+  .credentials p { @apply py-1; }
+  .done { @apply mt-3 space-y-3 text-sm; }
+  .muted { @apply text-muted; }
+  .small { @apply text-xs; }
+  .inner { @apply min-h-[70vh] py-8 sm:py-11; }
+  .login { @apply max-w-md space-y-4; }
+  .stack { @apply grid gap-4; }
+  .admin-form { @apply space-y-3; }
+  .admin-columns { @apply grid items-start gap-4 lg:grid-cols-2; }
+  .tabs { @apply mb-5 flex w-fit flex-wrap gap-1 rounded-xl border border-line bg-white p-1; }
+  .tabs.compact { @apply mb-0; }
+  .tabs button { @apply flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-muted hover:bg-wash; }
+  .tabs button[aria-pressed=true] { @apply bg-forest text-white; }
+  .slot-editor { @apply border-b border-line py-3 last:border-0; }
+  .slot-editor summary { @apply flex flex-wrap items-center justify-between gap-2; }
+  .slot-editor .form, details > .form { @apply mt-3; }
+  .booking-item { @apply items-start; }
+  .booking-item p { @apply text-sm text-muted; }
+  .booking-item + details { @apply mt-3; }
+  .payment-grid { @apply my-4 grid grid-cols-2 gap-3 border-y border-line py-3 sm:grid-cols-4; }
+  .payment-grid dd { @apply break-all text-sm; }
+  .review-actions { @apply flex flex-wrap gap-2; }
+  .reject { @apply text-red-800; }
+  .footer { @apply mt-8 flex flex-wrap justify-between gap-2 border-t border-line py-5 text-xs text-muted; }
+
+  .booking-calendar { @apply rounded-[22px] sm:p-6; }
+  .calendar-title { @apply flex items-center gap-3; }
+  .calendar-icon { @apply grid size-10 place-items-center rounded-xl bg-wash text-forest; }
+  .calendar-title p, .slots-heading p { @apply text-xs font-medium text-muted; }
+  .calendar-today { @apply rounded-lg px-2 text-xs font-bold text-moss hover:bg-wash; }
+  .booking-calendar .date { @apply min-h-18 rounded-xl bg-paper/60 transition-colors sm:min-h-21; }
+  .booking-calendar .date strong { @apply font-semibold tabular-nums sm:text-2xl; }
+  .booking-calendar .date.chosen { @apply border-forest bg-forest shadow-sm; }
+  .booking-calendar .date.chosen strong { @apply text-lime; }
+  .booking-calendar .slots-heading { @apply mt-6 items-center; }
+  .booking-calendar .slots-heading h3 { @apply text-lg; }
+  .booking-calendar .count { @apply gap-1.5; }
+  .availability-dot { @apply size-1.5 rounded-full bg-muted; }
+  .availability-dot[data-open=true] { @apply bg-moss ring-2 ring-moss/15; }
+  .time-filters { @apply mt-3 flex flex-wrap gap-1.5 rounded-xl bg-paper p-1; }
+  .time-filters button { @apply inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted transition-colors hover:bg-white sm:px-3; }
+  .time-filters button[aria-pressed=true] { @apply bg-white text-forest shadow-sm; }
+  .booking-calendar .slots { @apply gap-2.5; }
+  .booking-calendar .slot, .slot-placeholder { @apply min-h-[106px] rounded-xl; }
+  .booking-calendar .slot { @apply w-full justify-between gap-1.5 bg-white transition-[background-color,border-color,box-shadow,transform] enabled:hover:-translate-y-0.5 enabled:hover:bg-wash/55 enabled:hover:shadow-sm motion-reduce:transform-none; }
+  .booking-calendar .slot.selected { @apply bg-wash ring-1 ring-moss/20; }
+  .booking-calendar .slot:disabled:not(.selected) { @apply bg-paper/70; }
+  .slot-top { @apply flex w-full items-center justify-between text-moss; }
+  .slot:disabled:not(.selected) .slot-top { @apply text-muted; }
+  .slot-arrow { @apply opacity-60; }
+  .slot-details { @apply flex w-full flex-wrap items-center justify-between gap-x-1; }
+  .slot-details span { @apply mt-0 text-xs tabular-nums; }
+  .slot-placeholder { @apply animate-pulse bg-paper motion-reduce:animate-none; }
+  .schedule-error { @apply mt-3 grid gap-3; }
+
+  .booking-ticket { @apply overflow-hidden rounded-[22px] border-t-0 p-0 sm:p-0 lg:sticky lg:top-5; }
+  .ticket-header { @apply flex items-center gap-3 bg-forest px-5 py-4 text-white sm:px-6;
+    background-image: radial-gradient(ellipse at 100% 0%, #35704f, transparent 75%);
+  }
+  .ticket-icon { @apply grid size-9 shrink-0 place-items-center rounded-lg border border-white/20 bg-white/10 text-lime; }
+  .ticket-body { @apply p-4 sm:p-5; }
+  .booking-ticket .summary-empty { @apply min-h-39; }
+  .booking-ticket .empty-icon { @apply size-11; }
+  .booking-ticket .summary-info { @apply mt-0; }
+  .booking-ticket .advance-cost { @apply rounded-lg bg-wash px-2.5 py-2 text-forest; }
+  .booking-ticket .advance-cost dt { @apply font-semibold text-forest; }
+  .coupon-entry { @apply mb-3 rounded-xl border border-line bg-paper px-3 py-2.5; }
+  .coupon-entry summary { @apply flex items-center gap-2 text-sm text-moss; }
+  .coupon-entry .row { @apply mt-2 text-sm text-forest; }
+  .coupon-entry .button { @apply w-auto; }
+  .coupon-input { @apply grid grid-cols-[minmax(0,1fr)_auto] gap-2; }
+  .coupon-discount dd { @apply text-moss; }
+  .form-select { @apply min-w-0 rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink; }
+  .booking-ticket .summary-note { @apply border-dashed; }
+  .ticket-body > a { @apply mt-3 inline-block; }
+
+  .nav-toggle { @apply size-10 lg:hidden; }
+  .site-links { @apply hidden w-full gap-1 lg:flex lg:w-auto lg:flex-nowrap lg:gap-2 xl:gap-4; }
+  .site-links[data-open=true] { @apply grid pt-2 lg:flex lg:pt-0; }
+  .site-links a { @apply rounded-lg px-2.5 py-2; }
+  .site-links a[aria-current=page] { @apply bg-wash text-forest; }
+  .site-links .admin-link { @apply w-fit rounded-full px-3 py-1.5; }
+  .account-grid { @apply grid items-start gap-5 lg:grid-cols-[minmax(270px,1fr)_minmax(0,1.85fr)]; }
+  .player-profile { @apply space-y-4; }
+  .player-heading { @apply flex items-center gap-3; }
+  .player-heading p { @apply flex items-center gap-1 text-sm text-muted; }
+  .profile-id { @apply flex flex-wrap justify-between gap-2 rounded-lg bg-paper px-3 py-2 text-sm text-muted; }
+  .profile-id strong { @apply wrap-anywhere text-ink; }
+  .player-profile label { @apply grid-cols-[1fr_auto] items-center; }
+  .player-profile label :is(input, select) { @apply col-span-full; }
+  .player-profile label small { @apply text-xs font-normal text-muted; }
+  .player-profile select { @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink; }
+  .booking-record, .booking-empty { @apply space-y-3; }
+  .booking-record h2, .booking-empty h2 { @apply text-lg; }
+
+  .info-page { @apply max-w-[970px]; }
+  .info-heading { @apply mb-5 rounded-[22px] bg-forest px-6 py-8 text-white sm:px-9 sm:py-11;
+    background-image: radial-gradient(ellipse at 95% 0%, #35704f, transparent 75%);
+  }
+  .info-heading p { @apply mt-3 max-w-xl text-sm text-white/85 sm:text-base; }
+  .info-content { @apply grid gap-4; }
+  .about-pitch { @apply min-h-50 rounded-2xl bg-forest bg-cover bg-center sm:min-h-66;
+    background-image: url('/facilities/futsal.webp');
+  }
+  .info-card { @apply space-y-3 sm:p-6; }
+  .info-card p, .info-card li, .faq-list p { @apply text-sm leading-relaxed text-muted sm:text-base; }
+  .info-card ul { @apply list-disc space-y-2 pl-5; }
+  .info-steps { @apply grid gap-3 sm:grid-cols-3; }
+  .info-steps > div { @apply space-y-2 rounded-xl bg-wash p-4; }
+  .info-steps svg { @apply text-moss; }
+  .faq-list details { @apply border-b border-line py-3 last:border-0; }
+  .faq-list summary { @apply min-h-8; }
+  .faq-list p { @apply pb-1 pt-1; }
+  .info-content a:not(.button) { @apply font-semibold text-moss underline underline-offset-2; }
+
+  .metro-brand { @apply text-base font-extrabold leading-none tracking-[0.055em]; }
+  .metro-brand .brand-icon { @apply size-10 rounded-lg bg-[#14261e] text-lime; }
+  .metro-brand small { @apply mt-1 block text-[9px] font-semibold tracking-[0.19em] text-muted; }
+  .metro-hero { @apply mt-5 grid overflow-hidden rounded-[24px] bg-[#11261d] text-white sm:mt-7 lg:grid-cols-[0.96fr_1.04fr]; }
+  .metro-hero-copy { @apply relative z-10 py-9 pl-6 pr-5 sm:px-10 sm:py-12 lg:pt-14 lg:pb-15; }
+  .metro-location { @apply mb-5 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-white/90; }
+  .metro-location svg { @apply text-lime; }
+  .metro-hero h1 { @apply text-[clamp(3.05rem,7.1vw,6.15rem)] leading-[0.9] font-extrabold tracking-[-0.078em]; }
+  .metro-hero em { @apply text-lime not-italic; }
+  .metro-hero p { @apply mt-5 max-w-sm text-sm text-white/75 sm:text-base; }
+  .metro-hero-picture { @apply min-h-52 bg-cover bg-center sm:min-h-66 lg:min-h-full;
+    background-image: linear-gradient(180deg, #11261d22, transparent 50%), url('/facilities/futsal.webp');
+    background-position: 58% center;
+  }
+  .metro-actions { @apply mt-6 flex flex-wrap items-center gap-x-5 gap-y-3; }
+  .metro-primary { @apply bg-lime text-[#11261d] hover:bg-[#d9fc9a]; }
+  .metro-text-link { @apply inline-flex items-center gap-1.5 text-sm font-semibold hover:text-lime; }
+  .facility-section { @apply mt-10 scroll-mt-6 sm:mt-15; }
+  .metro-heading h2 { @apply text-[clamp(2rem,4vw,3rem)] font-extrabold tracking-[-0.055em]; }
+  .facility-grid { @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3; }
+  .facility-card { @apply flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-md; }
+  .facility-photo { @apply relative isolate flex aspect-[2.05] items-start bg-forest bg-cover bg-center p-3;
+    box-shadow: inset 0 48px 40px -28px #07170ecc;
+  }
+  .facility-photo span { @apply rounded-full border border-white/25 bg-[#0e231de6] px-2.5 py-1 text-xs font-semibold text-white; }
+  .facility-body { @apply flex flex-1 flex-col px-4 pb-4 pt-3.5; }
+  .facility-body h3 { @apply text-xl font-bold; }
+  .facility-body p { @apply mt-1 mb-4 text-sm text-muted; }
+  .facility-action { @apply mt-auto flex items-center justify-between gap-2 border-t border-line pt-2.5 text-sm font-bold text-forest hover:text-moss; }
+  .facility-action[aria-disabled=true] { @apply cursor-default opacity-50; }
+  .metro-booking { @apply mt-12 sm:mt-15; }
+  .facility-switch { @apply mb-4 flex flex-wrap gap-2; }
+  .facility-switch button { @apply rounded-full border border-line bg-white px-3.5 py-2 text-sm font-semibold text-muted hover:bg-wash disabled:opacity-50; }
+  .facility-switch button[aria-pressed=true] { @apply border-forest bg-forest text-white; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+

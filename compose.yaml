@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: metroplex
+      POSTGRES_USER: metroplex
+      POSTGRES_PASSWORD: metroplex
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - metroplex_data:/var/lib/postgresql/data
+volumes:
+  metroplex_data:
+

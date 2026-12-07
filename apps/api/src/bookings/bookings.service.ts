@@ -1,0 +1,68 @@
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { DataSource, In, LessThanOrEqual, Not } from 'typeorm';
+import { AuthService, Request, Response } from '../auth/auth.service.js';
+import { Input, phone, string, uuid } from '../input.js';
+import { Slot } from '../slots/slot.entity.js';
+import { VenueService } from '../venue/venue.service.js';
+import { CouponsService } from '../coupons/coupons.service.js';
+import { FacilitiesService } from '../facilities/facilities.service.js';
+import { Booking, BookingStatus } from './booking.entity.js';
+
+@Injectable()
+export class BookingsService {
+  constructor(private readonly db: DataSource, private readonly auth: AuthService, private readonly venue: VenueService, private readonly coupons: CouponsService, private readonly facilities: FacilitiesService) {}
+
+  async hold(body: Input, request: Request, response: Response) {
+    const slotId = uuid(body.slotId);
+    const signedIn = await this.auth.current(request);
+    const result = await this.db.transaction(async manager => {
+      const slot = await manager.getRepository(Slot).findOne({ where: { id: slotId }, lock: { mode: 'pessimistic_write' } });
+      const now = new Date();
+      if (!slot?.enabled || slot.startsAt <= now) throw new ConflictException('This slot is no longer available.');
+      const repository = manager.getRepository(Booking);
+      await repository.update({ slotId, status: BookingStatus.Held, expiresAt: LessThanOrEqual(now) }, { status: BookingStatus.Expired });
+      if (await repository.existsBy({ slotId, status: In([BookingStatus.Held, BookingStatus.Pending, BookingStatus.Accepted]) })) {
+        throw new ConflictException('Someone has already reserved this slot. Choose another time.');
+      }
+      const settings = await this.venue.settings(manager);
+      const facility = await this.facilities.get(slot.facilitySlug, manager, true);
+      if (!settings.recipient) throw new BadRequestException('Online booking opens once the venue configures payment details.');
+      const subtotal = slot.price ?? facility.price ?? settings.price;
+      const promotion = body.couponCode == null || body.couponCode === ''
+        ? { couponId: null, couponCode: null, discount: 0 }
+        : await this.coupons.quote(body.couponCode, subtotal, slot.startsAt, manager);
+      const { couponCode, discount } = promotion;
+      const price = subtotal - discount;
+      const advance = Math.min(price, facility.advance ?? settings.advance);
+      const { method, recipient } = settings;
+      const guest = signedIn ? null : await this.auth.createGuest(manager, string(body.name, 'Name'), phone(body.phone));
+      const account = signedIn ?? guest!.account;
+      const expiresAt = new Date(Math.min(+now + 15 * 60000, +slot.startsAt));
+      const saved = await repository.save(repository.create({ slotId, accountId: account.id, price, advance, method, recipient, expiresAt, ...promotion }));
+      const token = guest ? await this.auth.issue(manager, account.id) : null;
+      return { booking: { id: saved.id, expiresAt, price, advance, method, recipient, couponCode, discount, facilityName: facility.name }, guest, token };
+    });
+    if (result.token) this.auth.attachSession(response, result.token);
+    return { booking: result.booking, guest: result.guest && { login: result.guest.account.login, password: result.guest.password } };
+  }
+
+  async list(accountId?: string) {
+    const admin = accountId === undefined;
+    const entries = await this.db.getRepository(Booking).find({
+      where: admin ? { status: Not(In([BookingStatus.Held, BookingStatus.Expired])) } : { accountId },
+      withDeleted: true,
+      relations: { slot: { facility: true }, payment: true, account: admin },
+      order: { createdAt: 'DESC' },
+    });
+    const now = new Date();
+    return entries.map(({ id, price, advance, method, recipient, expiresAt, status, slot, payment, account, couponCode, discount }) => ({
+      id, price, advance, method, recipient, expiresAt, couponCode, discount,
+      facilityName: slot.facility.name,
+      status: status === BookingStatus.Held && expiresAt <= now ? BookingStatus.Expired : status,
+      startsAt: slot.startsAt, endsAt: slot.endsAt,
+      amount: payment?.amount ?? null, sender: payment?.sender ?? null, reference: payment?.reference ?? null,
+      submittedAt: payment?.submittedAt ?? null, reviewedAt: payment?.reviewedAt ?? null,
+      ...(admin ? { name: account.name, phone: account.phone } : {}),
+    }));
+  }
+}

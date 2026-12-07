@@ -263,6 +263,10 @@
   .facility-switch { @apply mb-4 flex flex-wrap gap-2; }
   .facility-switch button { @apply rounded-full border border-line bg-white px-3.5 py-2 text-sm font-semibold text-muted hover:bg-wash disabled:opacity-50; }
   .facility-switch button[aria-pressed=true] { @apply border-forest bg-forest text-white; }
+  .tournament-window { @apply sm:grid-cols-3; }
+  .tournament-details { @apply grid grid-cols-2 gap-3 border-y border-line py-3 md:grid-cols-3; }
+  .tournament-details dd { @apply wrap-anywhere text-sm; }
+  .status.tournament { @apply bg-amber-50 text-amber-900; }
 }
 
 @media (prefers-reduced-motion: reduce) {

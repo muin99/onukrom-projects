@@ -6,6 +6,7 @@ import { Slot } from '../slots/slot.entity.js';
 import { VenueService } from '../venue/venue.service.js';
 import { CouponsService } from '../coupons/coupons.service.js';
 import { FacilitiesService } from '../facilities/facilities.service.js';
+import { hasTournament } from '../tournaments/tournament-availability.js';
 import { Booking, BookingStatus } from './booking.entity.js';
 
 @Injectable()
@@ -16,16 +17,22 @@ export class BookingsService {
     const slotId = uuid(body.slotId);
     const signedIn = await this.auth.current(request);
     const result = await this.db.transaction(async manager => {
-      const slot = await manager.getRepository(Slot).findOne({ where: { id: slotId }, lock: { mode: 'pessimistic_write' } });
+      const slots = manager.getRepository(Slot);
+      const scheduled = await slots.findOneBy({ id: slotId, enabled: true });
+      if (!scheduled) throw new ConflictException('This slot is no longer available.');
+      const facility = await this.facilities.get(scheduled.facilitySlug, manager, true, 'pessimistic_read');
+      const slot = await slots.findOne({ where: { id: slotId }, lock: { mode: 'pessimistic_write' } });
       const now = new Date();
       if (!slot?.enabled || slot.startsAt <= now) throw new ConflictException('This slot is no longer available.');
+      if (await hasTournament(manager, facility.slug, slot.startsAt, slot.endsAt)) {
+        throw new ConflictException('This slot is reserved for a tournament.');
+      }
       const repository = manager.getRepository(Booking);
       await repository.update({ slotId, status: BookingStatus.Held, expiresAt: LessThanOrEqual(now) }, { status: BookingStatus.Expired });
       if (await repository.existsBy({ slotId, status: In([BookingStatus.Held, BookingStatus.Pending, BookingStatus.Accepted]) })) {
         throw new ConflictException('Someone has already reserved this slot. Choose another time.');
       }
       const settings = await this.venue.settings(manager);
-      const facility = await this.facilities.get(slot.facilitySlug, manager, true);
       if (!settings.recipient) throw new BadRequestException('Online booking opens once the venue configures payment details.');
       const subtotal = slot.price ?? facility.price ?? settings.price;
       const promotion = body.couponCode == null || body.couponCode === ''

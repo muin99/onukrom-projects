@@ -96,7 +96,7 @@ export function Schedule({ facility, onCheckout }: { facility: Facility; onCheck
             }}>
             <div className="slot-top"><Clock3 size={14}/>{selected?.id === slot.id ? <Check size={15}/> : slot.status === 'available' && <ArrowUpRight className="slot-arrow" size={15}/>}</div>
             <strong>{hours(slot.startsAt)}</strong>
-            <div className="slot-details"><small>{duration(slot)} min</small><span>{slot.status === 'available' ? money(slot.price) : slot.status === 'past' ? 'Past' : 'Reserved'}</span></div>
+            <div className="slot-details"><small>{duration(slot)} min</small><span>{slot.status === 'available' ? money(slot.price) : slot.status === 'past' ? 'Past' : slot.status === 'tournament' ? 'Tournament' : 'Reserved'}</span></div>
           </button>)}</div>}
       </div>
       <Summary key={summaryKey} facilityName={facility.name} slot={selected} day={selected ? dhakaDate(new Date(selected.startsAt)) : day} venue={venue} account={account}

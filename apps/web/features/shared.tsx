@@ -63,6 +63,6 @@ export function SignIn({ onSignIn }: { onSignIn: (account: Account) => void }) {
 }
 
 export function Status({ status }: { status: string }) {
-  const labels: Record<string, string> = { held: 'Awaiting payment', pending: 'Pending verification', accepted: 'Confirmed', rejected: 'Payment rejected', expired: 'Expired', closed: 'Closed', past: 'Past', reserved: 'Reserved', available: 'Available' };
+  const labels: Record<string, string> = { held: 'Awaiting payment', pending: 'Pending verification', accepted: 'Confirmed', rejected: 'Payment rejected', expired: 'Expired', closed: 'Closed', past: 'Past', reserved: 'Reserved', available: 'Available', tournament: 'Tournament' };
   return <span className={'status ' + status}>{labels[status] ?? status}</span>;
 }

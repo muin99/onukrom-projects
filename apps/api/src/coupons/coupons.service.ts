@@ -8,6 +8,7 @@ import { VENUE, VenueService } from '../venue/venue.service.js';
 import { Coupon, DiscountType } from './coupon.entity.js';
 import { allowsKickoff, parseKickoffSchedule } from './kickoff-schedule.js';
 import { FacilitiesService } from '../facilities/facilities.service.js';
+import { hasTournament } from '../tournaments/tournament-availability.js';
 
 const calendar = new Intl.DateTimeFormat('en-CA', { timeZone: VENUE.timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
 
@@ -68,6 +69,9 @@ export class CouponsService {
   async preview(body: Input) {
     const slot = await this.db.getRepository(Slot).findOneBy({ id: uuid(body?.slotId), enabled: true });
     if (!slot || slot.startsAt <= new Date()) throw new BadRequestException('This slot is no longer available.');
+    if (await hasTournament(this.db.manager, slot.facilitySlug, slot.startsAt, slot.endsAt)) {
+      throw new BadRequestException('This slot is reserved for a tournament.');
+    }
     if (await this.db.getRepository(Booking).exists({ where: activeBookings(new Date()).map(condition => ({ ...condition, slotId: slot.id })) })) {
       throw new BadRequestException('This slot is already reserved.');
     }

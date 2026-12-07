@@ -7,6 +7,7 @@ import { VenueService } from '../venue/venue.service.js';
 import { Slot } from './slot.entity.js';
 import { dateRange, dayMs, localMinutes, localTime, priceOverride } from './slot-time.js';
 import { FacilitiesService } from '../facilities/facilities.service.js';
+import { tournamentWindows } from '../tournaments/tournament-availability.js';
 
 @Injectable()
 export class SlotsService {
@@ -16,12 +17,13 @@ export class SlotsService {
     const { start, end } = dateRange(from, to);
     const now = new Date();
     const facility = await this.facilities.get(slug, this.db.manager, !admin);
-    const [slots, settings] = await Promise.all([
+    const [slots, settings, tournaments] = await Promise.all([
       this.db.getRepository(Slot).find({
         where: { facilitySlug: facility.slug, startsAt: And(MoreThanOrEqual(localTime(start, 0)), LessThan(localTime(end, 1440))), ...(admin ? {} : { enabled: true }) },
         order: { startsAt: 'ASC' },
       }),
       this.venue.settings(),
+      tournamentWindows(this.db.manager, facility.slug, localTime(start, 0), localTime(end, 1440)),
     ]);
     const ids = In(slots.map(slot => slot.id));
     const reserved = await this.db.getRepository(Booking).find({
@@ -30,7 +32,8 @@ export class SlotsService {
     const reservedIds = new Set(reserved.map(booking => booking.slotId));
     return slots.map(({ id, startsAt, endsAt, enabled, price: override }) => {
       const price = override ?? facility.price ?? settings.price;
-      const status = !enabled ? 'closed' : startsAt <= now ? 'past' : reservedIds.has(id) ? 'reserved' : 'available';
+      const tournament = tournaments.some(window => window.approvedStartsAt! < endsAt && window.approvedEndsAt! > startsAt);
+      const status = !enabled ? 'closed' : startsAt <= now ? 'past' : reservedIds.has(id) ? 'reserved' : tournament ? 'tournament' : 'available';
       return { id, startsAt, endsAt, price, advance: Math.min(price, facility.advance ?? settings.advance), status, ...(admin ? { enabled, priceOverride: override } : {}) };
     });
   }

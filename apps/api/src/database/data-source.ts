@@ -7,11 +7,12 @@ import { Payment } from '../payments/payment.entity.js';
 import { Slot } from '../slots/slot.entity.js';
 import { VenueSettings } from '../venue/settings.entity.js';
 import { Facility } from '../facilities/facility.entity.js';
+import { TournamentRequest } from '../tournaments/tournament.entity.js';
 
 export default new DataSource({
   type: 'postgres',
   url: process.env.DATABASE_URL,
-  entities: [AccountEntity, Session, Booking, Coupon, Payment, Slot, VenueSettings, Facility],
+  entities: [AccountEntity, Session, Booking, Coupon, Payment, Slot, VenueSettings, Facility, TournamentRequest],
   migrations: [import.meta.dirname + '/migrations/*{.js,.ts}'],
   installExtensions: false,
   uuidExtension: 'pgcrypto',

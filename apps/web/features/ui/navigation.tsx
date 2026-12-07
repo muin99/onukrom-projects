@@ -9,6 +9,7 @@ import { site } from '../venue/site';
 const links = [
   { href: '/#facilities', label: 'Facilities' },
   { href: '/#schedule', label: 'Book' },
+  { href: '/tournaments', label: 'Tournaments' },
   { href: '/about', label: 'About us' },
   { href: '/faq', label: 'FAQ' },
   { href: '/rules', label: 'Rules & regulations' },

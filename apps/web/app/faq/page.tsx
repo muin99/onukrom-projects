@@ -6,6 +6,7 @@ import { site } from '../../features/venue/site';
 export const metadata: Metadata = { title: 'Frequently asked questions | ' + site.name };
 
 const questions = [
+  { question: 'Can I host a tournament at Metroplex?', answer: <>Yes. Use the <Link href="/tournaments">tournament request form</Link> to send the facility, date, time, and team count. The venue reviews the request before reserving the time.</> },
   { question: 'Which facilities can I book online?', answer: <>Check the <Link href="/#facilities">facility catalog</Link>. Choose View availability for an online schedule or use the inquiry link for access details.</> },
   { question: 'Do I need an account to book?', answer: <>You can book as a guest using your name and contact number. We create an account when you reserve the slot. Save the account ID and password shown during checkout.</> },
   { question: 'How long is a session and how much does it cost?', answer: <>The schedule shows each facility’s session duration and price. Select a slot to see its minimum advance and remaining balance.</> },

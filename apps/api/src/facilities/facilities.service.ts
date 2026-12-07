@@ -35,9 +35,9 @@ export class FacilitiesService {
     return admin ? facilities : facilities.map(({ slug, name, description, sport, bookable }) => ({ slug, name, description, sport, bookable }));
   }
 
-  async get(value: unknown = DEFAULT_FACILITY, manager: EntityManager = this.db.manager, booking = false) {
+  async get(value: unknown = DEFAULT_FACILITY, manager: EntityManager = this.db.manager, booking = false, lock?: 'pessimistic_read' | 'pessimistic_write') {
     const slug = slugValue(value);
-    const facility = await manager.getRepository(Facility).findOneBy({ slug });
+    const facility = await manager.getRepository(Facility).findOne({ where: { slug }, lock: lock ? { mode: lock } : undefined });
     if (!facility || (booking && (!facility.visible || !facility.bookable))) throw new NotFoundException('This facility is unavailable for online booking.');
     return facility;
   }

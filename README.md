@@ -35,6 +35,7 @@ In another terminal, run `npm.cmd run dev:web`. Open [the booking page](http://1
 - In **Admin → Settings → Coupons**, create fixed or percentage discounts with optional validity dates, minimum slot price, and a total usage limit. One code applies per booking. An active hold or booking occupies a use, and an expired hold or rejected payment releases it. The discount leaves at least ৳1 payable so checkout still uses manual payment.
 - A coupon can apply to specific daily kickoff times or ranges in Dhaka time. A range includes its start and excludes its end. Leave the schedule empty to allow every slot.
 - Keep slot windows within the same day. Editing an individual slot replaces unused overlaps within its own facility. Active bookings block conflicting edits. PostgreSQL prevents overlaps within a facility and allows simultaneous sessions across different facilities. The facility migration installs PostgreSQL's `btree_gist` extension.
+- Organizers submit tournament requests from **Tournaments**. In **Admin → Tournaments**, staff can adjust the date or time, approve the request to block overlapping regular slots at that facility, decline it, or release an approved window. Active reservations prevent approval. Contact the organizer using the number on the request.
 
 ## Project layout
 

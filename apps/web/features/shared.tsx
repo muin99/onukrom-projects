@@ -7,7 +7,7 @@ export interface Account { name: string; login: string; role: 'customer' | 'admi
 export interface Venue { price: number; advance: number; duration: number; method: string; paymentsReady: boolean; sampleSchedule?: boolean }
 export interface Slot { id: string; startsAt: string; endsAt: string; price: number; advance: number; status: string; enabled?: boolean; priceOverride?: number | null }
 export interface Reservation { id: string; expiresAt: string; price: number; advance: number; method: string; recipient: string; couponCode: string | null; discount: number; facilityName: string }
-export interface Booking extends Reservation { startsAt: string; endsAt: string; status: string; amount: number | null; reference: string | null; sender: string | null; name?: string; phone?: string }
+export interface Booking extends Reservation { startsAt: string; endsAt: string; status: string; amount: number | null; reference: string | null; sender: string | null; totalReceived: number; name?: string; phone?: string }
 export interface Credentials { login: string; password: string }
 
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {

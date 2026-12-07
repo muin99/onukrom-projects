@@ -7,6 +7,7 @@ import { VenueService } from '../venue/venue.service.js';
 import { CouponsService } from '../coupons/coupons.service.js';
 import { FacilitiesService } from '../facilities/facilities.service.js';
 import { hasTournament } from '../tournaments/tournament-availability.js';
+import { cashTotals } from '../finance/booking-totals.js';
 import { Booking, BookingStatus } from './booking.entity.js';
 
 @Injectable()
@@ -33,7 +34,8 @@ export class BookingsService {
         throw new ConflictException('Someone has already reserved this slot. Choose another time.');
       }
       const settings = await this.venue.settings(manager);
-      if (!settings.recipient) throw new BadRequestException('Online booking opens once the venue configures payment details.');
+      const { method, recipient } = this.venue.paymentInstructions(settings);
+      if (!recipient) throw new BadRequestException('Online booking opens once the venue configures payment details.');
       const subtotal = slot.price ?? facility.price ?? settings.price;
       const promotion = body.couponCode == null || body.couponCode === ''
         ? { couponId: null, couponCode: null, discount: 0 }
@@ -41,7 +43,6 @@ export class BookingsService {
       const { couponCode, discount } = promotion;
       const price = subtotal - discount;
       const advance = Math.min(price, facility.advance ?? settings.advance);
-      const { method, recipient } = settings;
       const guest = signedIn ? null : await this.auth.createGuest(manager, string(body.name, 'Name'), phone(body.phone));
       const account = signedIn ?? guest!.account;
       const expiresAt = new Date(Math.min(+now + 15 * 60000, +slot.startsAt));
@@ -61,13 +62,16 @@ export class BookingsService {
       relations: { slot: { facility: true }, payment: true, account: admin },
       order: { createdAt: 'DESC' },
     });
+    const records = admin ? entries.filter(entry => entry.payment) : entries;
+    const received = await cashTotals(this.db.manager, records.map(record => record.id));
     const now = new Date();
-    return entries.map(({ id, price, advance, method, recipient, expiresAt, status, slot, payment, account, couponCode, discount }) => ({
+    return records.map(({ id, price, advance, method, recipient, expiresAt, status, slot, payment, account, couponCode, discount }) => ({
       id, price, advance, method, recipient, expiresAt, couponCode, discount,
       facilityName: slot.facility.name,
       status: status === BookingStatus.Held && expiresAt <= now ? BookingStatus.Expired : status,
       startsAt: slot.startsAt, endsAt: slot.endsAt,
       amount: payment?.amount ?? null, sender: payment?.sender ?? null, reference: payment?.reference ?? null,
+      totalReceived: (received.get(id) ?? 0) + (status === BookingStatus.Accepted ? payment?.amount ?? 0 : 0),
       submittedAt: payment?.submittedAt ?? null, reviewedAt: payment?.reviewedAt ?? null,
       ...(admin ? { name: account.name, phone: account.phone } : {}),
     }));

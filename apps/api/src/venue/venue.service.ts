@@ -4,6 +4,7 @@ import { Input, integer, phone, string } from '../input.js';
 import { VenueSettings } from './settings.entity.js';
 
 export const VENUE = { name: 'Metroplex Sporting Complex', timezone: 'Asia/Dhaka', currency: 'BDT' };
+export const educationalDemo = process.env.EDUCATIONAL_DEMO === 'true';
 
 @Injectable()
 export class VenueService {
@@ -17,6 +18,10 @@ export class VenueService {
 
   async settings(manager: EntityManager = this.db.manager) {
     return manager.getRepository(VenueSettings).findOneByOrFail({ id: 1 });
+  }
+
+  paymentInstructions(settings: VenueSettings) {
+    return educationalDemo ? { method: 'Simulated transfer', recipient: '00000000000' } : { method: settings.method, recipient: settings.recipient };
   }
 
   async update(body: Input) {

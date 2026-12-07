@@ -14,7 +14,7 @@ const digest = (token: string) => createHash('sha256').update(token).digest('hex
 const cookieToken = (request: Request) => /(?:^|;\s*)arena_session=([a-f0-9]{64})(?:;|$)/.exec(request.headers.cookie ?? '')?.[1];
 const cookie = (response: Response, value: string, age: number) => response.setHeader(
   'Set-Cookie', 'arena_session=' + value + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + age +
-    (process.env.SECURE_COOKIES === 'true' ? '; Secure' : ''),
+    (process.env.SECURE_COOKIES === 'true' || process.env.VERCEL === '1' ? '; Secure' : ''),
 );
 
 async function hash(password: string) {
@@ -34,8 +34,11 @@ export class AuthService {
     const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
     if (!ADMIN_EMAIL || !ADMIN_PASSWORD) return;
     if (ADMIN_PASSWORD.length < 12) throw new Error('ADMIN_PASSWORD must have at least 12 characters.');
-    await this.db.getRepository(AccountEntity).createQueryBuilder().insert().values({
-      login: ADMIN_EMAIL.trim().toLowerCase(), name: 'Venue admin', password: await hash(ADMIN_PASSWORD), role: Role.Admin,
+    const login = ADMIN_EMAIL.trim().toLowerCase();
+    const accounts = this.db.getRepository(AccountEntity);
+    if (await accounts.existsBy({ login })) return;
+    await accounts.createQueryBuilder().insert().values({
+      login, name: 'Venue admin', password: await hash(ADMIN_PASSWORD), role: Role.Admin,
     }).orIgnore().execute();
   }
 

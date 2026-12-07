@@ -7,7 +7,8 @@ import { BookingsModule } from './bookings/bookings.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { ProfileModule } from './profile/profile.module.js';
 import { TournamentsModule } from './tournaments/tournaments.module.js';
+import { FinanceModule } from './finance/finance.module.js';
 
-@Module({ imports: [DatabaseModule, AuthModule, VenueModule, SlotsModule, BookingsModule, PaymentsModule, ProfileModule, TournamentsModule] })
+@Module({ imports: [DatabaseModule, AuthModule, VenueModule, SlotsModule, BookingsModule, PaymentsModule, ProfileModule, TournamentsModule, FinanceModule] })
 export class AppModule {}
 

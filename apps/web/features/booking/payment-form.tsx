@@ -15,15 +15,17 @@ export function PaymentForm({ reservation, onSubmitted, onExpired }: { reservati
     return () => clearInterval(interval);
   }, []);
   const seconds = Math.max(0, Math.ceil((Date.parse(reservation.expiresAt) - now) / 1000));
+  const simulated = reservation.method === 'Simulated transfer';
   return <>
     <div className="transfer">
       <strong>{reservation.facilityName}</strong>
+      {simulated ? <Notice>Practice payment only. Do not send money. Enter a fictional sender number and transaction ID below.</Notice> : <>
       <div className="row"><div><small>{reservation.method} · Send money</small><strong>{reservation.recipient}</strong></div>
         <button type="button" className="icon-button" aria-label="Copy payment number" onClick={async () => {
           try { await navigator.clipboard.writeText(reservation.recipient); setCopied(true); }
           catch { setCopied(false); }
         }}><Copy size={17}/></button></div>
-      {copied && <small role="status">Number copied</small>}
+      {copied && <small role="status">Number copied</small>}</>}
       {reservation.couponCode && <div className="row"><span>{reservation.couponCode} saved {money(reservation.discount)}</span><strong>{money(reservation.price)} total</strong></div>}
       <div className="row"><span>Minimum advance</span><strong>{money(reservation.advance)}</strong></div>
     </div>

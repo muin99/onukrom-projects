@@ -29,7 +29,8 @@ export function BookingList({ bookings, onPayment }: { bookings?: Booking[]; onP
         <p>{booking.facilityName} · {hours(booking.startsAt)} – {hours(booking.endsAt)} · {money(booking.price)}</p>
       </div><Status status={booking.status}/></div>
       {booking.couponCode && <p className="muted small">Coupon {booking.couponCode} · {money(booking.discount)} saved</p>}
-      {booking.reference && booking.amount !== null && <p className="muted small">Transfer {booking.reference} · {money(booking.amount)} reported{booking.status === 'accepted' && ' · ' + money(booking.price - booking.amount) + ' remaining'}</p>}
+      {booking.reference && booking.amount !== null && booking.status !== 'accepted' && <p className="muted small">Transfer {booking.reference} · {money(booking.amount)} reported</p>}
+      {booking.status === 'accepted' && <p className="muted small">{money(booking.totalReceived)} received · {money(booking.price - booking.totalReceived)} remaining</p>}
       {tab === 'upcoming' && booking.status === 'held' && <details><summary>Complete manual payment</summary><PaymentForm reservation={booking} onSubmitted={onPayment}/></details>}
     </article>)}
   </section>;

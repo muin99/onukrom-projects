@@ -12,7 +12,9 @@ async function bootstrap() {
     await app.get(VenueService).initialize();
     await app.get(FacilitiesService).initialize();
     await app.get(AuthService).seedAdmin();
-    await app.listen(Number(process.env.PORT ?? 4000), process.env.API_HOST ?? '127.0.0.1');
+    const hosted = process.env.VERCEL === '1';
+    const host = process.env.API_HOST ?? (hosted ? '0.0.0.0' : '127.0.0.1');
+    await app.listen(Number(process.env.PORT ?? (hosted ? 3000 : 4000)), host);
   } catch (error) {
     await app.close();
     throw error;
